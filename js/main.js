@@ -908,6 +908,25 @@ if (canHover) window.addEventListener('load', () => {
   hover(track, '.partner-card', (c) => [c.dataset.partner]);
   hover(awards, 'li[data-partner]', (li) => li.dataset.partner.split(' '));
 
+  // Home su desktop: l'elenco dei premi si scorre nel suo riquadro, quindi
+  // passando su un logo scende (o sale) fino alla prima voce accesa se è
+  // fuori vista
+  const list = awards.querySelector('.awards-list');
+  const desk = window.matchMedia('(min-width: 901px)');
+  if (!dialog) {
+    track.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse' || !desk.matches || !e.target.closest('.partner-card')) return;
+      const first = list.querySelector('li.is-lit');
+      if (!first) return;
+      const top = first.offsetTop - list.offsetTop;
+      const bottom = top + first.offsetHeight;
+      // sotto la sfumatura in fondo (6rem, se c'è altro) la voce non si legge
+      const fade = list.classList.contains('is-end') ? 0 : 96;
+      if (top >= list.scrollTop && bottom <= list.scrollTop + list.clientHeight - fade) return;
+      list.scrollTo({ top: Math.max(0, top - 12), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+  }
+
   if (dialog) {
     const open = (card) => {
       picked = [card.dataset.partner];
@@ -954,6 +973,9 @@ if (canHover) window.addEventListener('load', () => {
 // telefono ogni elenco parte chiuso con le prime voci, che si scorrono col
 // dito, e il pulsante lo apre/chiude (su desktop il pulsante è nascosto e
 // l'elenco resta sempre aperto, vedi CSS). "peek:open" lo apre da fuori.
+// Eccezione, i premi su desktop: l'elenco si scorre nel suo riquadro e il
+// pulsante (data-dialog) apre la finestra con tutte le voci, riempita qui
+// con una copia della lista. Si chiude con la X, con Esc o cliccando fuori.
 // Lo stesso pulsante apre la griglia dei lavori, che non ha un <ul>: lì
 // le voci sono le card stesse e chiusa ne mostra solo tre (vedi CSS).
 document.querySelectorAll('.peek-toggle').forEach((btn) => {
@@ -964,10 +986,21 @@ document.querySelectorAll('.peek-toggle').forEach((btn) => {
   btn.querySelector('.peek-count').textContent = list.children.length;
 
   // Sfuma sopra solo se si è scesi, sotto finché c'è altro
-  list.addEventListener('scroll', () => {
+  const fades = () => {
     list.classList.toggle('is-scrolled', list.scrollTop > 2);
     list.classList.toggle('is-end', list.scrollTop + list.clientHeight >= list.scrollHeight - 2);
-  }, { passive: true });
+  };
+  list.addEventListener('scroll', fades, { passive: true });
+  window.addEventListener('resize', fades, { passive: true });
+  fades();
+
+  const dialog = btn.dataset.dialog && document.getElementById(btn.dataset.dialog);
+  const desk = window.matchMedia('(min-width: 901px)');
+  if (dialog && typeof dialog.showModal === 'function') {
+    dialog.querySelector('.awards-dialog-body').appendChild(list.cloneNode(true));
+    dialog.querySelector('.awards-dialog-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  }
 
   const setOpen = (open) => {
     more.classList.toggle('is-open', open);
@@ -980,6 +1013,10 @@ document.querySelectorAll('.peek-toggle').forEach((btn) => {
     }
   };
   btn.addEventListener('click', () => {
+    if (dialog && desk.matches && typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      return;
+    }
     const open = !more.classList.contains('is-open');
     setOpen(open);
     // Richiudendo, se l'elenco è finito sopra lo schermo ci si torna

@@ -1952,8 +1952,47 @@ a.tile{ display:block; text-decoration:none; color:inherit; }
    Su telefono l'elenco parte chiuso: si vedono le prime voci (alte --peek,
    inline nel markup) che si scorrono col dito, e il pulsante lo apre tutto
    (righe della griglia da 0fr a 1fr, come "Continua a leggere" di WKZ, con
-   l'altezza minima che fa da anteprima). Su desktop resta tutto aperto. */
-.peek-toggle{ display:none; }
+   l'altezza minima che fa da anteprima). Su desktop formazione e competenze
+   restano tutte aperte; i premi invece hanno un riquadro alto quanto la
+   colonna accanto, si scorrono con la rotella e il pulsante apre l'elenco
+   completo in sovraimpressione (vedi "In evidenza su desktop" più giù). */
+/* Il pulsante chiude l'elenco come un piè di pagina: filetto sopra,
+   testo piccolo e smorzato, così non fa concorrenza al titolo della
+   sezione (che è maiuscolo e colorato). Nascosto finché una media query
+   non lo mostra */
+.peek-toggle{
+  --peek-c: var(--ink-soft); --peek-chip: var(--paper-dim); --peek-rule: var(--line);
+  display:none; align-items:center; gap:8px;
+  width:100%;
+  min-height:44px;
+  padding:12px 0;
+  border:0;
+  border-top:1px solid var(--peek-rule);
+  background:none;
+  font:inherit;
+  font-size:.9rem; font-weight:500;
+  color:var(--peek-c);
+  text-align:left;
+  cursor:pointer;
+}
+.peek-count{
+  min-width:1.7em; padding:1px 7px;
+  border-radius:999px;
+  background:var(--peek-chip);
+  font-size:.78rem; font-weight:600; text-align:center;
+}
+.peek-toggle[aria-expanded="true"] .peek-count{ display:none; }
+.peek-toggle i{ margin-left:auto; font-size:.75em; transition: transform .3s ease; }
+.peek-toggle[aria-expanded="true"] i{ transform: rotate(180deg); }
+.peek-toggle:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+/* Premi: su fondo scuro, il pulsante chiude il riquadro tratteggiato */
+.awards-toggle{
+  --peek-c: rgba(247,245,240,.7); --peek-chip: rgba(247,245,240,.1);
+  width:calc(100% + 44px); /* fino ai bordi del riquadro (padding 22px) */
+  margin:0 -22px;
+  padding:14px 22px;
+  border-top:1px dashed rgba(247,245,240,.3);
+}
 @media (max-width: 640px){
   .peek{
     display:grid;
@@ -1976,44 +2015,8 @@ a.tile{ display:block; text-decoration:none; color:inherit; }
   .peek > ul.is-scrolled{ --fade-top:2.5rem; }
   .peek > ul.is-end{ --fade-bot:0px; }
   .peek.is-open > ul{ overflow:hidden; -webkit-mask-image:none; mask-image:none; }
-  /* Il pulsante chiude l'elenco come un piè di pagina: filetto sopra,
-     testo piccolo e smorzato, così non fa concorrenza al titolo della
-     sezione (che è maiuscolo e colorato) */
-  .peek-toggle{
-    --peek-c: var(--ink-soft); --peek-chip: var(--paper-dim); --peek-rule: var(--line);
-    display:flex; align-items:center; gap:8px;
-    width:100%;
-    min-height:44px;
-    padding:12px 0;
-    border:0;
-    border-top:1px solid var(--peek-rule);
-    background:none;
-    font:inherit;
-    font-size:.9rem; font-weight:500;
-    color:var(--peek-c);
-    text-align:left;
-    cursor:pointer;
-  }
-  .peek-count{
-    min-width:1.7em; padding:1px 7px;
-    border-radius:999px;
-    background:var(--peek-chip);
-    font-size:.78rem; font-weight:600; text-align:center;
-  }
-  .peek-toggle[aria-expanded="true"] .peek-count{ display:none; }
-  .peek-toggle i{ margin-left:auto; font-size:.75em; transition: transform .3s ease; }
-  .peek-toggle[aria-expanded="true"] i{ transform: rotate(180deg); }
-  .peek-toggle:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
-
-  /* Premi: su fondo scuro, il pulsante chiude il riquadro tratteggiato */
+  .peek-toggle{ display:flex; }
   .awards{ padding-bottom:0; }
-  .awards-toggle{
-    --peek-c: rgba(247,245,240,.7); --peek-chip: rgba(247,245,240,.1);
-    width:calc(100% + 44px); /* fino ai bordi del riquadro (padding 22px) */
-    margin:0 -22px;
-    padding:14px 22px;
-    border-top:1px dashed rgba(247,245,240,.3);
-  }
 }
 /* Lavori: chiusa, la griglia mostra solo le prime tre card su telefono
    (Strush, K-Way e Raf 40, le stesse messe in cima con order più su);
@@ -2025,6 +2028,9 @@ a.tile{ display:block; text-decoration:none; color:inherit; }
 }
 @media (max-width: 640px) and (hover: hover){
   .peek-toggle:hover{ color:var(--ink); }
+  .awards-toggle:hover{ color:var(--paper); }
+}
+@media (min-width: 901px){
   .awards-toggle:hover{ color:var(--paper); }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce){
@@ -2044,6 +2050,113 @@ a.tile{ display:block; text-decoration:none; color:inherit; }
   .featured{ padding:64px 0; }
   .featured-grid{ grid-template-columns:1fr; gap:36px; }
   .featured-media{ transform:none; }
+}
+/* La fila dei partner sta nella griglia tra progetto e premi: su telefono
+   va sotto il progetto (con lo stesso stacco di prima), su desktop occupa
+   tutta la larghezza sotto le due colonne */
+.featured-grid > .partners{
+  margin-top:0;
+  min-width:0; /* la fila è larga quanto tutti i loghi: non deve allargare la colonna */
+}
+@media (min-width: 561px) and (max-width: 900px){
+  .featured-grid > .partners{ margin-top:8px; } /* 36px di gap + 8 = 44 */
+}
+
+/* -------- In evidenza su desktop --------
+   Il riquadro dei premi va dall'occhiello "NABA · Progetto di tesi" fino
+   al pulsante "Scopri il progetto": non conta per l'altezza della riga
+   (assoluto dentro .featured-body), l'elenco si scorre con la rotella e
+   "Vedi tutti i premi" apre la finestra con l'elenco completo (main.js) */
+@media (min-width: 901px){
+  .featured-grid{
+    grid-template-areas: "main body" "partners partners";
+    align-items:stretch;
+    row-gap:44px;
+  }
+  .featured-main{ grid-area:main; }
+  .featured-body{ grid-area:body; position:relative; }
+  .featured-grid > .partners{ grid-area:partners; }
+  /* I premi stanno sopra la fila, a destra */
+  .partners-arrow{ transform: rotate(-90deg); }
+
+  .featured-body > .awards{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    padding-bottom:0;
+  }
+  .featured-body > .awards .peek{ flex:1; min-height:0; display:flex; flex-direction:column; }
+  .featured-body > .awards .awards-list{
+    --fade-top:0px; --fade-bot:6rem;
+    flex:1; min-height:0;
+    overflow-y:auto;
+    scrollbar-width:none; /* arrivati in fondo (o in cima) la rotella passa alla pagina */
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bot)), transparent);
+            mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bot)), transparent);
+  }
+  .featured-body > .awards .awards-list::-webkit-scrollbar{ display:none; }
+  .featured-body > .awards .awards-list.is-scrolled{ --fade-top:2.5rem; }
+  .featured-body > .awards .awards-list.is-end{ --fade-bot:0px; }
+  .awards-toggle{ display:flex; flex:none; }
+  /* Apre una finestra, non allarga l'elenco: freccia verso destra */
+  .awards-toggle i{ transform: rotate(-90deg); }
+}
+
+/* Finestra con tutti i premi (desktop): come quella del bollino di WKZ */
+.awards-dialog{
+  width:min(600px, calc(100% - 32px));
+  max-height:min(86vh, 760px);
+  padding:0;
+  border:none;
+  border-radius:22px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow:0 40px 90px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.awards-dialog[open]{ display:flex; flex-direction:column; animation: awards-pop .45s cubic-bezier(.2,.9,.3,1.2); }
+.awards-dialog::backdrop{ background: rgba(23,20,15,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+@keyframes awards-pop{
+  from{ opacity:0; transform: translateY(18px) scale(.94); }
+  to{ opacity:1; transform:none; }
+}
+.awards-dialog-head{
+  position:relative;
+  padding:30px 76px 22px 30px;
+  background: radial-gradient(90% 140% at 0% 0%, rgba(2,121,160,.45), transparent 70%);
+  border-bottom:1px solid rgba(247,245,240,.12);
+}
+.awards-dialog-eyebrow{
+  display:block;
+  margin-bottom:10px;
+  font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+  color:#7fd3ee;
+}
+.awards-dialog-head h2{
+  display:flex; align-items:center; gap:12px;
+  margin:0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height:1.1; letter-spacing:-.02em;
+}
+.awards-dialog-head h2 i{ color:#f2c14e; font-size:.8em; }
+.awards-dialog-close{
+  position:absolute;
+  top:18px; right:18px;
+  width:44px; height:44px;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid rgba(247,245,240,.25);
+  border-radius:50%;
+  background:transparent;
+  color: var(--paper);
+  font-size:1.05rem;
+  cursor:pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.awards-dialog-close:hover{ background: var(--accent); border-color: var(--accent); transform: rotate(90deg); }
+.awards-dialog-close:focus-visible{ outline:2px solid #f2c14e; outline-offset:2px; }
+.awards-dialog-body{ padding:8px 30px 26px; overflow-y:auto; overscroll-behavior:contain; }
+html:has(.awards-dialog[open]){ overflow:hidden; }
+@media (prefers-reduced-motion: reduce){
+  .awards-dialog[open]{ animation:none; }
 }
 @media (prefers-reduced-motion: reduce){
   .featured-media, .featured-cta{ transition:none; }
@@ -2272,7 +2385,7 @@ a.tile{ display:block; text-decoration:none; color:inherit; }
 .partners-track{
   display:flex; width:max-content;
   list-style:none; margin:0; padding:0;
-  animation: scroll-left 42s linear infinite;
+  animation: scroll-left 46s linear infinite; /* 42s con 10 loghi: stessa velocità */
 }
 /* Si ferma solo con il mouse sopra una card, non sul resto della fila.
    Su touch l'hover resta appiccicato anche solo scorrendo col dito: lì la
@@ -2294,9 +2407,11 @@ a.tile{ display:block; text-decoration:none; color:inherit; }
   transition: transform .3s ease, opacity .3s ease, filter .3s ease, box-shadow .3s ease;
   cursor:default;
 }
-/* Periodo che divide 10 (i loghi): la copia ha gli stessi tilt, il loop non scatta */
-.partner-card:nth-child(5n+2), .partner-card:nth-child(5n+4){ --r: 1.6deg; }
-.partner-card:nth-child(5n+3), .partner-card:nth-child(5n){ --r: -.8deg; }
+/* Periodo uguale al numero dei loghi (11): la copia ha gli stessi tilt e il
+   loop non scatta. Se cambia il numero dei loghi va cambiato anche qui */
+.partner-card:is(:nth-child(11n+2), :nth-child(11n+4), :nth-child(11n+7), :nth-child(11n+9)){ --r: 1.6deg; }
+.partner-card:is(:nth-child(11n+3), :nth-child(11n+5), :nth-child(11n+8), :nth-child(11n+10)){ --r: -.8deg; }
+.partner-card:nth-child(11n){ --r: 1deg; }
 .partner-card img{
   display:block;
   width:auto; height:auto;
