@@ -1,0 +1,9 @@
+// Configurazione per pubblicare il sito su Cloudflare (Workers, solo file statici).
+// Cloudflare la legge a ogni push su main: non serve nessun comando di build.
+{
+  "name": "vitq",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}

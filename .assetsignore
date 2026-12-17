@@ -1,0 +1,16 @@
+# File del progetto che non devono finire online
+.git
+.claude
+.githooks
+.gitignore
+.DS_Store
+.wrangler
+node_modules
+chrome-prof
+_partials
+tools
+package.json
+package-lock.json
+wrangler.jsonc
+*.psd
+*.ai
