@@ -879,6 +879,101 @@ if (canHover) window.addEventListener('load', () => {
     });
   }
 
+  // Scorrimento: la fila è un riquadro che si scorre a mano (dito, trackpad
+  // o trascinando col mouse) e che intanto avanza da solo. Con la serie
+  // duplicata, quando lo scroll arriva a metà fila torna indietro di mezza
+  // fila (e viceversa all'inizio): le due metà sono uguali, il salto non si
+  // vede e il giro è infinito nei due versi. Si ferma col mouse sopra un
+  // logo, mentre lo si scorre, con un tocco su un logo (.is-paused) e fuori
+  // vista; dopo uno scorrimento a mano riparte da lì 2 secondi dopo.
+  const marquee = partners.querySelector('.partners-marquee');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const DURATA = 54; // secondi per far passare tutti i loghi una volta
+    const half = () => track.offsetWidth / 2;
+    let pos = 0;          // posizione con i decimali (scrollLeft arrotonda)
+    let set = 0;          // ultimo scrollLeft scritto da qui
+    let restAt = 0;       // fino a quando resta fermo dopo uno scorrimento
+    let hovering = false; // mouse sopra un logo
+    let dragging = false;
+    let visible = true;
+    let last = 0;
+
+    // Lo scroll resta tra 1 e mezza fila + 1: mai a 0, così si può sempre
+    // scorrere anche verso sinistra
+    const go = (x) => {
+      const h = half();
+      if (h > 0) {
+        x = ((x % h) + h) % h;
+        if (x < 1) x += h;
+      }
+      pos = x;
+      marquee.scrollLeft = x;
+      set = marquee.scrollLeft;
+    };
+
+    const tick = (t) => {
+      const dt = last ? Math.min(t - last, 100) / 1000 : 0;
+      last = t;
+      if (visible && !hovering && !dragging && t > restAt && !track.classList.contains('is-paused')) {
+        go(pos + (half() / DURATA) * dt);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    // Scorrimento a mano (dito o trackpad): segue la fila e la tiene nel giro
+    marquee.addEventListener('scroll', () => {
+      if (Math.abs(marquee.scrollLeft - set) < 1) return; // l'ha mosso tick
+      restAt = performance.now() + 2000;
+      pos = marquee.scrollLeft;
+      const h = half();
+      if (pos >= h + 1 || pos < 1) go(pos);
+      else set = pos;
+    }, { passive: true });
+
+    track.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'mouse' && e.target.closest('.partner-card')) hovering = true;
+    });
+    track.addEventListener('pointerout', (e) => {
+      if (e.pointerType === 'mouse' && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.partner-card'))) hovering = false;
+    });
+
+    // Trascinamento col mouse. Se la fila si è mossa, il clic che arriva al
+    // rilascio non vale (su WKZ aprirebbe la finestra dei premi)
+    let startX = 0, startPos = 0, moved = false;
+    marquee.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; moved = false;
+      startX = e.clientX; startPos = pos;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        marquee.classList.add('is-dragging');
+      }
+      if (moved) go(startPos - dx);
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      marquee.classList.remove('is-dragging');
+      if (moved) restAt = performance.now() + 2000;
+    });
+    marquee.addEventListener('dragstart', (e) => e.preventDefault());
+    marquee.addEventListener('click', (e) => {
+      if (!moved) return;
+      moved = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(marquee);
+    }
+  }
+
   // keys: elenco di partner da accendere (vuoto = spegne tutto)
   const light = (keys) => {
     const on = keys.length > 0;

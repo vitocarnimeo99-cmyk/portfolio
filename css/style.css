@@ -2360,8 +2360,11 @@ html:has(.awards-dialog[open]){ overflow:hidden; }
 
 /* -------- In evidenza: partner dei premi --------
    Piccoli sticker a colori che scorrono in loop (la serie viene duplicata
-   da main.js, come il ticker). Passando su un logo si accendono le voci
-   collegate in "Premi & Pubblicazioni" e viceversa; il resto si spegne. */
+   da main.js, come il ticker). La fila si scorre anche a mano (dito,
+   trackpad o trascinando col mouse): il movimento è in main.js, che fa
+   avanzare lo scroll della fila e lo riporta indietro di mezza fila.
+   Passando su un logo si accendono le voci collegate in
+   "Premi & Pubblicazioni" e viceversa; il resto si spegne. */
 .partners{ margin-top:44px; }
 .partners-head{
   margin:0 0 6px;
@@ -2377,7 +2380,9 @@ html:has(.awards-dialog[open]){ overflow:hidden; }
 .partners-arrow{ display:inline-block; margin-left:4px; color:#f2c14e; }
 .partners-marquee{
   --card-w:140px; --card-h:80px;
-  overflow:hidden;
+  overflow-x:auto; overflow-y:hidden;
+  scrollbar-width:none; /* si scorre, ma senza barra */
+  overscroll-behavior-x:contain; /* niente "indietro" del browser col trackpad */
   padding:16px 0 20px; /* spazio per tilt, ombra e sollevamento */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
@@ -2385,15 +2390,16 @@ html:has(.awards-dialog[open]){ overflow:hidden; }
 .partners-track{
   display:flex; width:max-content;
   list-style:none; margin:0; padding:0;
-  animation: scroll-left 54s linear infinite; /* 46s con 11 loghi: stessa velocità */
 }
-/* Si ferma solo con il mouse sopra una card, non sul resto della fila.
-   Su touch l'hover resta appiccicato anche solo scorrendo col dito: lì la
-   fila si ferma con un tocco vero sulla card (.is-paused, vedi main.js) */
-@media (hover: hover){
-  .partners-track:has(.partner-card:hover){ animation-play-state:paused; }
+.partners-marquee::-webkit-scrollbar{ display:none; }
+/* Col mouse la fila si trascina */
+@media (hover: hover) and (pointer: fine){
+  .partners-marquee{ cursor:grab; }
+  .partners-marquee.is-dragging{ cursor:grabbing; }
+  .partners-marquee.is-dragging .partner-card{ cursor:grabbing; }
 }
-.partners-track.is-paused{ animation-play-state:paused; }
+.partners-marquee{ -webkit-user-select:none; user-select:none; }
+.partner-card img{ -webkit-user-drag:none; }
 .partner-card{
   flex:none;
   width:var(--card-w); height:var(--card-h);
@@ -2448,9 +2454,9 @@ html:has(.awards-dialog[open]){ overflow:hidden; }
   .partner-card{ padding:9px 13px; margin-right:12px; }
 }
 @media (prefers-reduced-motion: reduce){
-  /* Niente loop: la fila si scorre a mano */
-  .partners-track{ animation:none; }
-  .partners-marquee{ overflow-x:auto; -webkit-mask-image:none; mask-image:none; }
+  /* Niente loop (main.js non duplica la fila e non la muove): si scorre
+     solo a mano */
+  .partners-marquee{ -webkit-mask-image:none; mask-image:none; }
   .partner-card, .awards-list li{ transition:none; }
 }
 
