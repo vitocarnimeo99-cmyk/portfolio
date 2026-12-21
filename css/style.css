@@ -2385,7 +2385,7 @@ html:has(.awards-dialog[open]){ overflow:hidden; }
 .partners-track{
   display:flex; width:max-content;
   list-style:none; margin:0; padding:0;
-  animation: scroll-left 46s linear infinite; /* 42s con 10 loghi: stessa velocità */
+  animation: scroll-left 54s linear infinite; /* 46s con 11 loghi: stessa velocità */
 }
 /* Si ferma solo con il mouse sopra una card, non sul resto della fila.
    Su touch l'hover resta appiccicato anche solo scorrendo col dito: lì la
@@ -2407,11 +2407,11 @@ html:has(.awards-dialog[open]){ overflow:hidden; }
   transition: transform .3s ease, opacity .3s ease, filter .3s ease, box-shadow .3s ease;
   cursor:default;
 }
-/* Periodo uguale al numero dei loghi (11): la copia ha gli stessi tilt e il
+/* Periodo uguale al numero dei loghi (13): la copia ha gli stessi tilt e il
    loop non scatta. Se cambia il numero dei loghi va cambiato anche qui */
-.partner-card:is(:nth-child(11n+2), :nth-child(11n+4), :nth-child(11n+7), :nth-child(11n+9)){ --r: 1.6deg; }
-.partner-card:is(:nth-child(11n+3), :nth-child(11n+5), :nth-child(11n+8), :nth-child(11n+10)){ --r: -.8deg; }
-.partner-card:nth-child(11n){ --r: 1deg; }
+.partner-card:is(:nth-child(13n+2), :nth-child(13n+4), :nth-child(13n+7), :nth-child(13n+9), :nth-child(13n+11)){ --r: 1.6deg; }
+.partner-card:is(:nth-child(13n+3), :nth-child(13n+5), :nth-child(13n+8), :nth-child(13n+10), :nth-child(13n+12)){ --r: -.8deg; }
+.partner-card:nth-child(13n){ --r: 1deg; }
 .partner-card img{
   display:block;
   width:auto; height:auto;
